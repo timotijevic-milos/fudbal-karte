@@ -1,59 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Fudbal karte
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Web aplikacija za online prodaju karata za fudbalske utakmice, rađena kao projektni zadatak iz predmeta **Uvod u softversko inženjerstvo** (RAF, 2026/2027).
 
-## About Laravel
+Autor: Miloš Timotijević, IT 52/2024
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Kupac bira utakmicu i sektor, sistem proverava broj slobodnih mesta u sektoru, pravi porudžbinu sa rezervisanim kartama, a posle (simuliranog) plaćanja karte dobijaju status *plaćena*. Kupac može da otkaže porudžbinu pre početka utakmice. Kontrolor na ulazu proverava kartu po šifri. Administrator upravlja utakmicama, sektorima, porudžbinama i kartama.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Slučajevi upotrebe
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| UC | Naziv | Uloga | Gde u kodu |
+|---|---|---|---|
+| UC1 (referentni) | Kupovina karte uz proveru slobodnih mesta u sektoru | kupac | `ShopController@buy`, `Sector::availableSeats()` |
+| UC2 | Otkazivanje porudžbine pre utakmice | kupac | `MyOrderController@cancel`, `Order::canBeCancelled()` |
+| UC3 | Provera karte na ulazu po šifri | kontrolor | `TicketCheckController@store`, `Ticket::canEnter()` |
 
-## Learning Laravel
+Stanja karte: `rezervisana` → `placena` → `iskoriscena`, ili `otkazana`.
+Stanja porudžbine: `kreirana` → `placena`, ili `otkazana`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Tehnologije
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.2+ (projekat je zaključan na PHP 8.2 platformu u `composer.json`), Laravel 12
+- Laravel Breeze (autentifikacija, Blade + Tailwind CSS), Laravel Sanctum (API tokeni)
+- Laravel Blueprint (generisanje modela, migracija, kontrolera, fabrika i seedera iz `draft.yaml`)
+- SQLite baza podataka (jedan fajl, nije potreban poseban server baze)
+- Node.js 20+ i npm (Vite build frontend resursa)
+- PHPUnit (testovi), Laravel Pint (stil koda), GitHub Actions (CI)
 
-## Laravel Sponsors
+## Potrebni alati
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Alat | Verzija | Provera |
+|---|---|---|
+| PHP | 8.2 ili novija, sa ekstenzijama `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo` | `php -v`, `php -m` |
+| Composer | 2.x | `composer -V` |
+| Node.js + npm | Node 20.19+ | `node -v` |
+| Git | bilo koja novija | `git --version` |
 
-### Premium Partners
+**Windows (XAMPP):** ako `php -m` ne prikazuje `pdo_sqlite` i `sqlite3`, u fajlu `C:\xampp\php\php.ini` ukloniti `;` ispred redova `extension=pdo_sqlite` i `extension=sqlite3`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Preuzimanje i pokretanje
 
-## Contributing
+```bash
+git clone https://github.com/timotijevic-milos/fudbal-karte.git
+cd fudbal-karte
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 1. PHP i JS zavisnosti
+composer install
+npm install
 
-## Code of Conduct
+# 2. .env fajl i ključ aplikacije
+cp .env.example .env          # Windows: copy .env.example .env
+php artisan key:generate
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 3. Baza podataka (SQLite) i demo podaci
+touch database/database.sqlite   # Windows: type nul > database\database.sqlite
+php artisan migrate --seed
 
-## Security Vulnerabilities
+# 4. Frontend resursi
+npm run build
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# 5. Pokretanje
+php artisan serve
+```
 
-## License
+Aplikacija je dostupna na **http://127.0.0.1:8000**. Zaustavljanje: `Ctrl + C` u terminalu.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Za razvoj (automatsko osvežavanje CSS/JS) umesto `npm run build` u drugom terminalu pokrenuti `npm run dev`.
+
+Ponovno postavljanje baze na početne demo podatke: `php artisan migrate:fresh --seed`
+
+## Demo korisnici
+
+Lozinka za sve naloge: **`password`**
+
+| Uloga | Email |
+|---|---|
+| Administrator | `admin@karte.test` |
+| Kupac | `kupac@karte.test` |
+| Kupac | `kupac2@karte.test` |
+| Kontrolor | `kontrolor@karte.test` |
+
+Demo šifre karata za proveru na ulazu (prijava kao kontrolor, meni *Provera karte*):
+
+| Šifra | Stanje | Rezultat provere |
+|---|---|---|
+| `FK-DEMO0001`, `FK-DEMO0002` | plaćena | ulaz odobren (posle toga karta je iskorišćena) |
+| `FK-DEMO0003` | rezervisana | odbijeno: karta nije plaćena |
+| `FK-DEMO0006` | iskorišćena | odbijeno: karta je već iskorišćena |
+
+## REST API
+
+Resurs **utakmice** (`/api/games`), JSON odgovori. GET rute su javne, a izmene zahtevaju token administratora.
+
+| Metoda | Ruta | Namena | Status |
+|---|---|---|---|
+| POST | `/api/login` | dobijanje tokena (email + lozinka) | 200 / 401 |
+| GET | `/api/games` | kolekcija utakmica sa sektorima i slobodnim mestima | 200 |
+| GET | `/api/games/{id}` | jedna utakmica | 200 / 404 |
+| POST | `/api/games` | nova utakmica (admin) | 201 / 401 / 403 / 422 |
+| PUT | `/api/games/{id}` | izmena utakmice (admin) | 200 / 401 / 403 / 422 |
+| DELETE | `/api/games/{id}` | brisanje utakmice (admin) | 204 / 401 / 403 |
+
+Primeri (aplikacija mora biti pokrenuta sa `php artisan serve`):
+
+```bash
+# kolekcija utakmica
+curl -i http://127.0.0.1:8000/api/games -H "Accept: application/json"
+
+# token administratora
+curl -X POST http://127.0.0.1:8000/api/login -H "Accept: application/json" \
+     -d "email=admin@karte.test" -d "password=password"
+
+# nova utakmica (TOKEN zameniti vrednoscu iz prethodnog odgovora)
+curl -i -X POST http://127.0.0.1:8000/api/games -H "Accept: application/json" \
+     -H "Authorization: Bearer TOKEN" \
+     -d "home_team=Partizan" -d "away_team=TSC" -d "stadium=Stadion Partizana" -d "starts_at=2027-02-01 18:00"
+```
+
+Zaglavlje `Accept: application/json` je obavezno da bi greške (401, 422) stigle kao JSON.
+
+## Testovi
+
+```bash
+php artisan test                                   # svi testovi
+php artisan test --filter=PurchaseTicketTest       # jedna test klasa
+php artisan test --filter=test_kontrolor_pusta_placenu_kartu_samo_jednom   # jedan test
+```
+
+| Fajl | Vrsta | Šta proverava |
+|---|---|---|
+| `tests/Unit/TicketTest.php` | unit | pravila ulaza po stanju karte, format šifre |
+| `tests/Unit/OrderTest.php` | unit | pravila otkazivanja i plaćanja porudžbine |
+| `tests/Feature/PurchaseTicketTest.php` | feature | UC1: kupovina smanjuje broj slobodnih mesta, odbijanje kad nema mesta, otkazivanje oslobađa mesta |
+| `tests/Feature/TicketCheckTest.php` | feature | UC3: plaćena karta prolazi samo jednom, kupac nema pristup proveri |
+| `tests/Feature/GameApiTest.php` | feature | REST API: GET kolekcija u JSON-u, izmene traže token administratora |
+
+Provera stila koda: `vendor/bin/pint --test` (samo provera), `vendor/bin/pint` (automatska ispravka).
+
+## Kontinuirana integracija
+
+`.github/workflows/ci.yml` se pokreće na svaki push (na svim granama) i na pull request. Ima dva posla: proveru stila (`pint --test`) i testove (`php artisan test`). Ako bilo koji ne prođe, workflow je neuspešan.
+
+## Struktura projekta (najvažnije)
+
+```
+draft.yaml                      Blueprint specifikacija modela i kontrolera
+app/Models/                     Game, Sector, Order, Ticket, User (+ poslovna pravila)
+app/Http/Controllers/           ShopController (UC1), MyOrderController (placanje, UC2),
+                                TicketCheckController (UC3), resource kontroleri za admina
+app/Http/Controllers/Api/       GameController (REST API), AuthTokenController (token)
+app/Http/Middleware/            EnsureUserHasRole (pristup po ulozi)
+database/migrations/            tabele games, sectors, orders, tickets, + role u users
+database/seeders/               demo korisnici i podaci
+resources/views/                Blade stranice (shop, my-orders, ticket-check, admin CRUD)
+routes/web.php, routes/api.php  web i API rute
+tests/Unit, tests/Feature       automatizovani testovi
+```
+
+## Licenca
+
+MIT, vidi fajl [LICENSE](LICENSE).

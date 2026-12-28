@@ -23,7 +23,7 @@ class GameUpdateRequest extends FormRequest
             'home_team' => ['required', 'string', 'max:100'],
             'away_team' => ['required', 'string', 'max:100'],
             'stadium' => ['required', 'string', 'max:100'],
-            'starts_at' => ['required'],
+            'starts_at' => ['required', 'date'],
         ];
     }
 }

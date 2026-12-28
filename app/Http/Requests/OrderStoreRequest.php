@@ -21,7 +21,7 @@ class OrderStoreRequest extends FormRequest
     {
         return [
             'user_id' => ['required', 'integer', 'exists:users,id'],
-            'status' => ['required', 'string', 'max:20'],
+            'status' => ['required', 'in:kreirana,placena,otkazana'],
             'paid_at' => ['nullable'],
         ];
     }

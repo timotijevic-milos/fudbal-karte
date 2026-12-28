@@ -23,7 +23,7 @@ class SectorUpdateRequest extends FormRequest
             'game_id' => ['required', 'integer', 'exists:games,id'],
             'name' => ['required', 'string', 'max:50'],
             'capacity' => ['required', 'integer', 'gt:0'],
-            'price' => ['required', 'numeric', 'between:-999999.99,999999.99'],
+            'price' => ['required', 'numeric', 'between:0,999999.99'],
         ];
     }
 }

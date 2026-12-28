@@ -15,7 +15,7 @@ return new class extends Migration
 
         Schema::create('sectors', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('game_id')->constrained();
+            $table->foreignId('game_id')->constrained()->cascadeOnDelete();
             $table->string('name', 50);
             $table->unsignedInteger('capacity');
             $table->decimal('price', 8, 2);

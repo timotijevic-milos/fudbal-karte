@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,8 +15,16 @@ class OrderFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'status' => fake()->regexify('[A-Za-z0-9]{20}'),
-            'paid_at' => fake()->dateTime(),
+            'status' => Order::STATUS_KREIRANA,
+            'paid_at' => null,
         ];
+    }
+
+    public function paid(): static
+    {
+        return $this->state(fn () => [
+            'status' => Order::STATUS_PLACENA,
+            'paid_at' => now(),
+        ]);
     }
 }

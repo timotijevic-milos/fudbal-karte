@@ -17,8 +17,14 @@ class GameResource extends JsonResource
             'home_team' => $this->home_team,
             'away_team' => $this->away_team,
             'stadium' => $this->stadium,
-            'starts_at' => $this->starts_at,
-            'sectors' => SectorCollection::make($this->whenLoaded('sectors')),
+            'starts_at' => $this->starts_at?->format('Y-m-d H:i'),
+            'sectors' => $this->whenLoaded('sectors', fn () => $this->sectors->map(fn ($sector) => [
+                'id' => $sector->id,
+                'name' => $sector->name,
+                'capacity' => $sector->capacity,
+                'price' => $sector->price,
+                'available_seats' => $sector->availableSeats(),
+            ])),
         ];
     }
 }

@@ -14,9 +14,9 @@ class SectorFactory extends Factory
     {
         return [
             'game_id' => Game::factory(),
-            'name' => fake()->name(),
-            'capacity' => fake()->randomNumber(),
-            'price' => fake()->randomFloat(2, 0, 999999.99),
+            'name' => fake()->randomElement(['Sever', 'Jug', 'Istok', 'Zapad', 'VIP']),
+            'capacity' => fake()->numberBetween(50, 500),
+            'price' => fake()->randomElement([800, 1200, 1500, 2500, 5000]),
         ];
     }
 }

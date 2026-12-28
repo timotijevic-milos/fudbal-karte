@@ -11,11 +11,15 @@ class GameFactory extends Factory
      */
     public function definition(): array
     {
+        $teams = ['Partizan', 'Crvena zvezda', 'Vojvodina', 'Čukarički', 'Radnički Niš', 'TSC', 'Novi Pazar', 'Spartak'];
+        $home = fake()->randomElement($teams);
+        $away = fake()->randomElement(array_values(array_diff($teams, [$home])));
+
         return [
-            'home_team' => fake()->regexify('[A-Za-z0-9]{100}'),
-            'away_team' => fake()->regexify('[A-Za-z0-9]{100}'),
-            'stadium' => fake()->regexify('[A-Za-z0-9]{100}'),
-            'starts_at' => fake()->dateTime(),
+            'home_team' => $home,
+            'away_team' => $away,
+            'stadium' => 'Stadion '.$home,
+            'starts_at' => fake()->dateTimeBetween('+3 days', '+2 months'),
         ];
     }
 }

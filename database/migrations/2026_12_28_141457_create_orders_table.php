@@ -15,7 +15,7 @@ return new class extends Migration
 
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('status', 20)->default('kreirana');
             $table->dateTime('paid_at')->nullable();
             $table->timestamps();

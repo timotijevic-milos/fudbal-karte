@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Sektor stadiona za jednu utakmicu, sa kapacitetom i cenom karte.
+ * Mesta se vode po sektorima, ne po sedistima.
+ */
 class Sector extends Model
 {
     use HasFactory;
@@ -46,5 +50,23 @@ class Sector extends Model
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
+    }
+
+    /**
+     * Broj zauzetih mesta: sve karte osim otkazanih.
+     */
+    public function takenSeats(): int
+    {
+        return $this->tickets()
+            ->where('status', '!=', Ticket::STATUS_OTKAZANA)
+            ->count();
+    }
+
+    /**
+     * Broj slobodnih mesta u sektoru.
+     */
+    public function availableSeats(): int
+    {
+        return max(0, $this->capacity - $this->takenSeats());
     }
 }

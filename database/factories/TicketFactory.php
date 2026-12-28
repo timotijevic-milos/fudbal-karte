@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Order;
 use App\Models\Sector;
+use App\Models\Ticket;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class TicketFactory extends Factory
@@ -16,10 +17,15 @@ class TicketFactory extends Factory
         return [
             'order_id' => Order::factory(),
             'sector_id' => Sector::factory(),
-            'code' => fake()->regexify('[A-Za-z0-9]{20}'),
-            'price' => fake()->randomFloat(2, 0, 999999.99),
-            'status' => fake()->regexify('[A-Za-z0-9]{20}'),
-            'used_at' => fake()->dateTime(),
+            'code' => 'FK-'.fake()->unique()->regexify('[A-Z0-9]{8}'),
+            'price' => 1500,
+            'status' => Ticket::STATUS_REZERVISANA,
+            'used_at' => null,
         ];
+    }
+
+    public function paid(): static
+    {
+        return $this->state(fn () => ['status' => Ticket::STATUS_PLACENA]);
     }
 }

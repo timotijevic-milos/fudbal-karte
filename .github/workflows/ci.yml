@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  pint:
+    name: Provera stila koda (Laravel Pint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Instalacija PHP zavisnosti
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Pint u rezimu provere (bez izmene koda)
+        run: vendor/bin/pint --test
+
+  tests:
+    name: Automatizovani testovi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalacija PHP zavisnosti
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Priprema .env fajla
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Build frontend resursa (potreban za Blade stranice u testovima)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pokretanje testova
+        run: php artisan test

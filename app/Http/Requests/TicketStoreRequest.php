@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Ticket;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class TicketStoreRequest extends FormRequest
 {
@@ -23,8 +25,8 @@ class TicketStoreRequest extends FormRequest
             'order_id' => ['required', 'integer', 'exists:orders,id'],
             'sector_id' => ['required', 'integer', 'exists:sectors,id'],
             'code' => ['required', 'string', 'max:20', 'unique:tickets,code'],
-            'price' => ['required', 'numeric', 'between:-999999.99,999999.99'],
-            'status' => ['required', 'string', 'max:20'],
+            'price' => ['required', 'numeric', 'between:0,999999.99'],
+            'status' => ['required', Rule::in(Ticket::STATUSES)],
             'used_at' => ['nullable'],
         ];
     }

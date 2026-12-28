@@ -15,8 +15,8 @@ return new class extends Migration
 
         Schema::create('tickets', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('order_id')->constrained();
-            $table->foreignId('sector_id')->constrained();
+            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('sector_id')->constrained()->cascadeOnDelete();
             $table->string('code', 20)->unique();
             $table->decimal('price', 8, 2);
             $table->string('status', 20)->default('rezervisana');

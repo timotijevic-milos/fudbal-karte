@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Utakmica za koju se prodaju karte.
+ */
 class Game extends Model
 {
     use HasFactory;
@@ -38,5 +41,21 @@ class Game extends Model
     public function sectors(): HasMany
     {
         return $this->hasMany(Sector::class);
+    }
+
+    /**
+     * Naziv utakmice, npr. "Partizan - Crvena zvezda".
+     */
+    public function title(): string
+    {
+        return $this->home_team.' - '.$this->away_team;
+    }
+
+    /**
+     * Da li je utakmica vec pocela (posle toga nema kupovine ni otkazivanja).
+     */
+    public function hasStarted(): bool
+    {
+        return $this->starts_at->isPast();
     }
 }
