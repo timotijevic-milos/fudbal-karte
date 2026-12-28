@@ -27,7 +27,7 @@ class TicketUpdateRequest extends FormRequest
             'code' => ['required', 'string', 'max:20', Rule::unique('tickets', 'code')->ignore($this->route('ticket'))],
             'price' => ['required', 'numeric', 'between:0,999999.99'],
             'status' => ['required', Rule::in(Ticket::STATUSES)],
-            'used_at' => ['nullable'],
+            'used_at' => ['nullable', 'date'],
         ];
     }
 }

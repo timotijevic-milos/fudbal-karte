@@ -130,7 +130,7 @@ php artisan test --filter=test_kontrolor_pusta_placenu_kartu_samo_jednom   # jed
 |---|---|---|
 | `tests/Unit/TicketTest.php` | unit | pravila ulaza po stanju karte, format šifre |
 | `tests/Unit/OrderTest.php` | unit | pravila otkazivanja i plaćanja porudžbine |
-| `tests/Feature/PurchaseTicketTest.php` | feature | UC1: kupovina smanjuje broj slobodnih mesta, odbijanje kad nema mesta, otkazivanje oslobađa mesta |
+| `tests/Feature/PurchaseTicketTest.php` | feature | UC1: kupovina smanjuje broj slobodnih mesta, odbijanje kad nema mesta ili je utakmica počela (kupovina i plaćanje), otkazivanje oslobađa mesta |
 | `tests/Feature/TicketCheckTest.php` | feature | UC3: plaćena karta prolazi samo jednom, kupac nema pristup proveri |
 | `tests/Feature/GameApiTest.php` | feature | REST API: GET kolekcija u JSON-u, izmene traže token administratora |
 

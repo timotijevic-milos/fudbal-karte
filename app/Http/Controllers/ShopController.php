@@ -20,6 +20,12 @@ class ShopController extends Controller
     public const MAX_TICKETS_PER_ORDER = 4;
 
     /**
+     * Ako je baza zauzeta drugom kupovinom, Laravel ponavlja transakciju
+     * od pocetka, pa se slobodna mesta ponovo proveravaju.
+     */
+    private const TRANSACTION_ATTEMPTS = 5;
+
+    /**
      * Lista predstojecih utakmica.
      */
     public function index(): View
@@ -95,7 +101,7 @@ class ShopController extends Controller
             }
 
             return $order;
-        });
+        }, self::TRANSACTION_ATTEMPTS);
 
         return redirect()
             ->route('my-orders.show', $order)

@@ -70,4 +70,22 @@ class PurchaseTicketTest extends TestCase
         $this->assertSame(Order::STATUS_OTKAZANA, $order->fresh()->status);
         $this->assertSame(2, $sector->availableSeats());
     }
+
+    public function test_kupovina_i_placanje_nisu_moguci_kada_je_utakmica_pocela(): void
+    {
+        $kupac = User::factory()->create();
+        $game = Game::factory()->create(['starts_at' => now()->subHour()]);
+        $sector = Sector::factory()->create(['game_id' => $game->id, 'capacity' => 10]);
+
+        $this->actingAs($kupac)
+            ->post(route('shop.buy', $game), ['sector_id' => $sector->id, 'quantity' => 1])
+            ->assertSessionHasErrors('sector_id');
+        $this->assertSame(0, Order::count());
+
+        $order = Order::factory()->create(['user_id' => $kupac->id, 'status' => Order::STATUS_KREIRANA]);
+        Ticket::factory()->create(['order_id' => $order->id, 'sector_id' => $sector->id]);
+
+        $this->actingAs($kupac)->post(route('my-orders.pay', $order))->assertSessionHas('error');
+        $this->assertSame(Order::STATUS_KREIRANA, $order->fresh()->status);
+    }
 }

@@ -40,17 +40,27 @@ class MyOrderController extends Controller
     {
         $this->ensureOwner($request, $order);
 
-        if (! $order->canBePaid()) {
-            return back()->with('error', 'Ova porudžbina ne može da se plati.');
-        }
+        $paid = DB::transaction(function () use ($order) {
+            // Ponovo citamo porudzbinu, da se ne plati ako je u medjuvremenu otkazana.
+            $order->refresh()->load('tickets.sector.game');
+            $game = $order->tickets->first()?->sector->game;
 
-        DB::transaction(function () use ($order) {
+            if (! $order->canBePaid() || ! $game || $game->hasStarted()) {
+                return false;
+            }
+
             $order->update([
                 'status' => Order::STATUS_PLACENA,
                 'paid_at' => now(),
             ]);
             $order->tickets()->update(['status' => Ticket::STATUS_PLACENA]);
+
+            return true;
         });
+
+        if (! $paid) {
+            return back()->with('error', 'Ova porudžbina ne može da se plati.');
+        }
 
         return redirect()
             ->route('my-orders.show', $order)
@@ -64,19 +74,26 @@ class MyOrderController extends Controller
     public function cancel(Request $request, Order $order): RedirectResponse
     {
         $this->ensureOwner($request, $order);
-        $order->load('tickets.sector.game');
 
-        $firstTicket = $order->tickets->first();
-        $hasUsedTicket = $order->tickets->contains('status', Ticket::STATUS_ISKORISCENA);
+        $cancelled = DB::transaction(function () use ($order) {
+            // Ponovo citamo porudzbinu i karte, da provera vazi za trenutno stanje.
+            $order->refresh()->load('tickets.sector.game');
+            $game = $order->tickets->first()?->sector->game;
+            $hasUsedTicket = $order->tickets->contains('status', Ticket::STATUS_ISKORISCENA);
 
-        if (! $firstTicket || ! $order->canBeCancelled($firstTicket->sector->game->starts_at, $hasUsedTicket)) {
-            return back()->with('error', 'Porudžbina ne može da se otkaže (utakmica je počela, karta je iskorišćena ili je porudžbina već otkazana).');
-        }
+            if (! $game || ! $order->canBeCancelled($game->starts_at, $hasUsedTicket)) {
+                return false;
+            }
 
-        DB::transaction(function () use ($order) {
             $order->update(['status' => Order::STATUS_OTKAZANA]);
             $order->tickets()->update(['status' => Ticket::STATUS_OTKAZANA]);
+
+            return true;
         });
+
+        if (! $cancelled) {
+            return back()->with('error', 'Porudžbina ne može da se otkaže (utakmica je počela, karta je iskorišćena ili je porudžbina već otkazana).');
+        }
 
         return redirect()
             ->route('my-orders.show', $order)

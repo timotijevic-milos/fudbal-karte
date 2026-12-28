@@ -40,7 +40,7 @@
                 </table>
 
                 <div class="flex gap-4">
-                    @if ($order->canBePaid())
+                    @if ($order->canBePaid() && $game && ! $game->hasStarted())
                         <form method="POST" action="{{ route('my-orders.pay', $order) }}">
                             @csrf
                             <x-primary-button>Plati (simulacija)</x-primary-button>

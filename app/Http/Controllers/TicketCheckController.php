@@ -32,17 +32,21 @@ class TicketCheckController extends Controller
                 ->with('error', 'Karta sa šifrom '.$code.' ne postoji.');
         }
 
-        if (! $ticket->canEnter()) {
+        // Uslov je u samom UPDATE upitu: ako dva kontrolora u istom trenutku
+        // provere istu kartu, samo jedan menja red i pusta kupca.
+        $entered = $ticket->canEnter() && Ticket::whereKey($ticket->id)
+            ->where('status', Ticket::STATUS_PLACENA)
+            ->update([
+                'status' => Ticket::STATUS_ISKORISCENA,
+                'used_at' => now(),
+            ]) === 1;
+
+        if (! $entered) {
             return back()
                 ->withInput()
-                ->with('error', $ticket->denialReason())
+                ->with('error', $ticket->refresh()->denialReason())
                 ->with('ticket_id', $ticket->id);
         }
-
-        $ticket->update([
-            'status' => Ticket::STATUS_ISKORISCENA,
-            'used_at' => now(),
-        ]);
 
         return redirect()
             ->route('ticket-check.create')
