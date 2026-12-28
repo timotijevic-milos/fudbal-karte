@@ -1,0 +1,45 @@
+models:
+  Game:
+    home_team: string:100
+    away_team: string:100
+    stadium: string:100
+    starts_at: datetime
+    relationships:
+      hasMany: Sector
+
+  Sector:
+    game_id: id foreign
+    name: string:50
+    capacity: unsignedInteger
+    price: decimal:8,2
+    relationships:
+      hasMany: Ticket
+
+  Order:
+    user_id: id foreign
+    status: string:20 default:kreirana
+    paid_at: datetime nullable
+    relationships:
+      hasMany: Ticket
+
+  Ticket:
+    order_id: id foreign
+    sector_id: id foreign
+    code: string:20 unique
+    price: decimal:8,2
+    status: string:20 default:rezervisana
+    used_at: datetime nullable
+
+seeders: Game, Sector, Order, Ticket
+
+controllers:
+  Game:
+    resource
+  Sector:
+    resource
+  Order:
+    resource
+  Ticket:
+    resource
+  Api/Game:
+    resource: api
