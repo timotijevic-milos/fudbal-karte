@@ -31,7 +31,7 @@
                                 <td class="py-2 pe-4">{{ $item->user->name }}</td>
                                 <td class="py-2 pe-4">{{ $item->tickets->count() }}</td>
                                 <td class="py-2 pe-4">{{ $item->total() }}</td>
-                                <td class="py-2 pe-4">{!! view('partials.status-badge', ['status' => $item->status])->render() !!}</td>
+                                <td class="py-2 pe-4">@include('partials.status-badge', ['status' => $item->status])</td>
                                 <td class="py-2 text-right whitespace-nowrap">
                                     <a href="{{ route('orders.show', $item) }}" class="underline">Prikaz</a>
                                     <a href="{{ route('orders.edit', $item) }}" class="underline ms-2">Izmena</a>

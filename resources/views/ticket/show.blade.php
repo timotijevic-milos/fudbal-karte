@@ -12,7 +12,7 @@
                     <dt class="font-medium text-gray-500">Porudžbina</dt><dd>{{ '#'.$ticket->order_id }}</dd>
                     <dt class="font-medium text-gray-500">Utakmica</dt><dd>{{ $ticket->sector->game->title() }}</dd>
                     <dt class="font-medium text-gray-500">Sektor</dt><dd>{{ $ticket->sector->name }}</dd>
-                    <dt class="font-medium text-gray-500">Status</dt><dd>{!! view('partials.status-badge', ['status' => $ticket->status])->render() !!}</dd>
+                    <dt class="font-medium text-gray-500">Status</dt><dd>@include('partials.status-badge', ['status' => $ticket->status])</dd>
                 </dl>
                 <div class="mt-6">
                     <a href="{{ route('tickets.edit', $ticket) }}" class="underline">Izmena</a>

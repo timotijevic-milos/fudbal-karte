@@ -12,7 +12,7 @@
                     <dt class="font-medium text-gray-500">Kupac</dt><dd>{{ $order->user->name }}</dd>
                     <dt class="font-medium text-gray-500">Karata</dt><dd>{{ $order->tickets->count() }}</dd>
                     <dt class="font-medium text-gray-500">Iznos</dt><dd>{{ $order->total() }}</dd>
-                    <dt class="font-medium text-gray-500">Status</dt><dd>{!! view('partials.status-badge', ['status' => $order->status])->render() !!}</dd>
+                    <dt class="font-medium text-gray-500">Status</dt><dd>@include('partials.status-badge', ['status' => $order->status])</dd>
                 </dl>
                 <div class="mt-6">
                     <a href="{{ route('orders.edit', $order) }}" class="underline">Izmena</a>
