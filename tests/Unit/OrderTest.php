@@ -39,4 +39,18 @@ class OrderTest extends TestCase
         $this->assertTrue((new Order(['status' => Order::STATUS_KREIRANA]))->canBePaid());
         $this->assertFalse((new Order(['status' => Order::STATUS_PLACENA]))->canBePaid());
     }
+
+    public function test_granica_za_otkazivanje_je_vreme_pocetka_utakmice(): void
+    {
+        $pocetak = Carbon::parse('2027-03-01 18:00:00');
+        $order = new Order(['status' => Order::STATUS_PLACENA]);
+
+        Carbon::setTestNow($pocetak->copy()->subSecond());
+        $this->assertTrue($order->canBeCancelled($pocetak));
+
+        Carbon::setTestNow($pocetak);
+        $this->assertFalse($order->canBeCancelled($pocetak));
+
+        Carbon::setTestNow();
+    }
 }

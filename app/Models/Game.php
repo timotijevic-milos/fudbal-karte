@@ -55,10 +55,11 @@ class Game extends Model
     }
 
     /**
-     * Da li je utakmica vec pocela (posle toga nema kupovine ni otkazivanja).
+     * Da li je utakmica pocela (vazi i tacno u vreme pocetka).
+     * Posle toga nema kupovine, placanja ni otkazivanja.
      */
     public function hasStarted(): bool
     {
-        return $this->starts_at->isPast();
+        return ! $this->starts_at->isFuture();
     }
 }

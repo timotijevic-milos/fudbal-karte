@@ -88,4 +88,84 @@ class PurchaseTicketTest extends TestCase
         $this->actingAs($kupac)->post(route('my-orders.pay', $order))->assertSessionHas('error');
         $this->assertSame(Order::STATUS_KREIRANA, $order->fresh()->status);
     }
+
+    // Granicne vrednosti: dozvoljeno je od 1 do 4 karte.
+
+    public function test_kupovina_prihvata_najmanji_i_najveci_broj_karata(): void
+    {
+        $kupac = User::factory()->create();
+        $game = Game::factory()->create();
+        $sector = Sector::factory()->create(['game_id' => $game->id, 'capacity' => 10]);
+
+        foreach ([1, 4] as $quantity) {
+            $this->actingAs($kupac)
+                ->post(route('shop.buy', $game), ['sector_id' => $sector->id, 'quantity' => $quantity])
+                ->assertSessionHasNoErrors();
+        }
+
+        $this->assertSame(2, Order::count());
+        $this->assertSame(5, Ticket::count());
+    }
+
+    public function test_kupovina_odbija_nula_i_pet_karata(): void
+    {
+        $kupac = User::factory()->create();
+        $game = Game::factory()->create();
+        $sector = Sector::factory()->create(['game_id' => $game->id, 'capacity' => 10]);
+
+        foreach ([0, 5] as $quantity) {
+            $this->actingAs($kupac)
+                ->post(route('shop.buy', $game), ['sector_id' => $sector->id, 'quantity' => $quantity])
+                ->assertSessionHasErrors('quantity');
+        }
+
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_mogu_da_se_kupe_sva_preostala_mesta_ali_ne_i_jedno_vise(): void
+    {
+        $kupac = User::factory()->create();
+        $game = Game::factory()->create();
+        $sector = Sector::factory()->create(['game_id' => $game->id, 'capacity' => 2]);
+
+        $this->actingAs($kupac)
+            ->post(route('shop.buy', $game), ['sector_id' => $sector->id, 'quantity' => 2])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(0, $sector->availableSeats());
+
+        $this->actingAs($kupac)
+            ->post(route('shop.buy', $game), ['sector_id' => $sector->id, 'quantity' => 1])
+            ->assertSessionHasErrors('quantity');
+        $this->assertSame(2, Ticket::count());
+    }
+
+    public function test_kupovina_se_odbija_tacno_u_vreme_pocetka_utakmice(): void
+    {
+        $kupac = User::factory()->create();
+        $game = Game::factory()->create(['starts_at' => '2027-03-01 18:00:00']);
+        $sector = Sector::factory()->create(['game_id' => $game->id, 'capacity' => 10]);
+
+        $this->travelTo($game->starts_at);
+
+        $this->actingAs($kupac)
+            ->post(route('shop.buy', $game), ['sector_id' => $sector->id, 'quantity' => 1])
+            ->assertSessionHasErrors('sector_id');
+    }
+
+    public function test_kupovina_se_odbija_kada_sektor_nije_izabran_ili_je_sa_druge_utakmice(): void
+    {
+        $kupac = User::factory()->create();
+        $game = Game::factory()->create();
+        $sectorDrugeUtakmice = Sector::factory()->create();
+
+        $this->actingAs($kupac)
+            ->post(route('shop.buy', $game), ['quantity' => 1])
+            ->assertSessionHasErrors('sector_id');
+
+        $this->actingAs($kupac)
+            ->post(route('shop.buy', $game), ['sector_id' => $sectorDrugeUtakmice->id, 'quantity' => 1])
+            ->assertSessionHasErrors('sector_id');
+
+        $this->assertSame(0, Order::count());
+    }
 }
