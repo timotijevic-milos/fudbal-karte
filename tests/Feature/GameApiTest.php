@@ -101,6 +101,18 @@ class GameApiTest extends TestCase
         $this->assertDatabaseHas('games', ['id' => $game->id]);
     }
 
+    public function test_prijava_preko_api_ja_vraca_token_ili_401(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->postJson('/api/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertOk()
+            ->assertJsonStructure(['token', 'role']);
+
+        $this->postJson('/api/login', ['email' => $admin->email, 'password' => 'pogresna'])
+            ->assertUnauthorized();
+    }
+
     /**
      * Token korisnika sa zadatom ulogom.
      */

@@ -53,4 +53,17 @@ class TicketCheckTest extends TestCase
 
         $this->assertSame(Ticket::STATUS_REZERVISANA, $ticket->fresh()->status);
     }
+
+    public function test_kontrolor_posle_provere_vidi_kartu_i_njen_status(): void
+    {
+        $kontrolor = User::factory()->create(['role' => User::ROLE_KONTROLOR]);
+        Ticket::factory()->paid()->create(['code' => 'FK-TEST0003']);
+
+        $this->actingAs($kontrolor)
+            ->followingRedirects()
+            ->post(route('ticket-check.store'), ['code' => 'FK-TEST0003'])
+            ->assertOk()
+            ->assertSee('Ulaz odobren')
+            ->assertSee('Iskorišćena');
+    }
 }

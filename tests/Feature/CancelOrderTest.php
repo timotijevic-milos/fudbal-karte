@@ -58,6 +58,15 @@ class CancelOrderTest extends TestCase
         $this->assertSame(Order::STATUS_KREIRANA, $order->fresh()->status);
     }
 
+    public function test_kupac_vidi_svoje_porudzbine_i_sifru_karte(): void
+    {
+        $order = $this->porudzbinaSaKartom();
+        $sifra = $order->tickets()->first()->code;
+
+        $this->actingAs($order->user)->get(route('my-orders.index'))->assertOk();
+        $this->actingAs($order->user)->get(route('my-orders.show', $order))->assertOk()->assertSee($sifra);
+    }
+
     /**
      * Pravi porudzbinu sa jednom kartom za zadatu utakmicu.
      */
