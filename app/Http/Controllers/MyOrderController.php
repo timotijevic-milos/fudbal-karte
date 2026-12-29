@@ -15,6 +15,9 @@ use Illuminate\View\View;
  */
 class MyOrderController extends Controller
 {
+    /**
+     * Lista porudzbina prijavljenog kupca.
+     */
     public function index(Request $request): View
     {
         $orders = $request->user()->orders()
@@ -25,6 +28,9 @@ class MyOrderController extends Controller
         return view('my-orders.index', ['orders' => $orders]);
     }
 
+    /**
+     * Detalji jedne porudzbine sa kartama.
+     */
     public function show(Request $request, Order $order): View
     {
         $this->ensureOwner($request, $order);
@@ -103,6 +109,9 @@ class MyOrderController extends Controller
             ->with('status', 'Porudžbina je otkazana, mesta su oslobođena.');
     }
 
+    /**
+     * Kupac vidi i menja samo svoje porudzbine, inace 403.
+     */
     private function ensureOwner(Request $request, Order $order): void
     {
         abort_unless($order->user_id === $request->user()->id, 403);

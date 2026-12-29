@@ -10,8 +10,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Administracija sektora: CRUD (uloga: admin).
+ */
 class SectorController extends Controller
 {
+    /**
+     * Lista svih sektora.
+     */
     public function index(Request $request): View
     {
         $sectors = Sector::all();
@@ -21,6 +27,9 @@ class SectorController extends Controller
         ]);
     }
 
+    /**
+     * Forma za novi sektor.
+     */
     public function create(Request $request): View
     {
         return view('sector.create', [
@@ -28,6 +37,9 @@ class SectorController extends Controller
         ]);
     }
 
+    /**
+     * Cuva novi sektor posle validacije.
+     */
     public function store(SectorStoreRequest $request): RedirectResponse
     {
         $sector = Sector::create($request->validated());
@@ -37,6 +49,9 @@ class SectorController extends Controller
         return redirect()->route('sectors.index');
     }
 
+    /**
+     * Detalji jednog sektora.
+     */
     public function show(Request $request, Sector $sector): View
     {
         return view('sector.show', [
@@ -44,6 +59,9 @@ class SectorController extends Controller
         ]);
     }
 
+    /**
+     * Forma za izmenu sektora.
+     */
     public function edit(Request $request, Sector $sector): View
     {
         return view('sector.edit', [
@@ -52,6 +70,9 @@ class SectorController extends Controller
         ]);
     }
 
+    /**
+     * Cuva izmene sektora.
+     */
     public function update(SectorUpdateRequest $request, Sector $sector): RedirectResponse
     {
         $sector->update($request->validated());
@@ -61,6 +82,9 @@ class SectorController extends Controller
         return redirect()->route('sectors.index');
     }
 
+    /**
+     * Brise sektor.
+     */
     public function destroy(Request $request, Sector $sector): RedirectResponse
     {
         $sector->delete();

@@ -12,6 +12,9 @@ use Illuminate\View\View;
  */
 class TicketCheckController extends Controller
 {
+    /**
+     * Stranica sa poljem za sifru karte.
+     */
     public function create(): View
     {
         // Karta iz prethodne provere, da kontrolor vidi njen sektor i status.
@@ -20,6 +23,9 @@ class TicketCheckController extends Controller
         return view('ticket-check.create', ['ticket' => $ticket]);
     }
 
+    /**
+     * Proverava kartu i upisuje ulazak ako je placena.
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([

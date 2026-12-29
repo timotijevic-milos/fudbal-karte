@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Hash;
  */
 class AuthTokenController extends Controller
 {
+    /**
+     * Proverava email i lozinku i vraca token (200) ili gresku (401).
+     */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([

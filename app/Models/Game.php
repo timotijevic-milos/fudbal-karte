@@ -38,6 +38,9 @@ class Game extends Model
         ];
     }
 
+    /**
+     * Sektori utakmice (1:N).
+     */
     public function sectors(): HasMany
     {
         return $this->hasMany(Sector::class);

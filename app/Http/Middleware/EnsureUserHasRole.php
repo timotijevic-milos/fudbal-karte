@@ -12,6 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureUserHasRole
 {
+    /**
+     * Vraca 403 ako korisnik nema trazenu ulogu.
+     */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();

@@ -62,11 +62,17 @@ class Ticket extends Model
         ];
     }
 
+    /**
+     * Porudzbina kojoj karta pripada.
+     */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /**
+     * Sektor za koji karta vazi.
+     */
     public function sector(): BelongsTo
     {
         return $this->belongsTo(Sector::class);

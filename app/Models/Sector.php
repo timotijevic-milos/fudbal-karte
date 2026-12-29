@@ -42,11 +42,17 @@ class Sector extends Model
         ];
     }
 
+    /**
+     * Karte u sektoru (1:N).
+     */
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class);
     }
 
+    /**
+     * Utakmica kojoj sektor pripada.
+     */
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);

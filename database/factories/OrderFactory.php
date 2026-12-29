@@ -20,6 +20,9 @@ class OrderFactory extends Factory
         ];
     }
 
+    /**
+     * Placena porudzbina.
+     */
     public function paid(): static
     {
         return $this->state(fn () => [

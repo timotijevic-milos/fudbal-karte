@@ -24,6 +24,9 @@ class TicketFactory extends Factory
         ];
     }
 
+    /**
+     * Placena karta.
+     */
     public function paid(): static
     {
         return $this->state(fn () => ['status' => Ticket::STATUS_PLACENA]);

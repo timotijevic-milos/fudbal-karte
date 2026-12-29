@@ -10,6 +10,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * Korisnik sistema. Uloge: kupac, kontrolor, admin.
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -56,21 +59,33 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Porudzbine korisnika (1:N).
+     */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
+    /**
+     * Da li je korisnik administrator.
+     */
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
     }
 
+    /**
+     * Da li je korisnik kontrolor.
+     */
     public function isKontrolor(): bool
     {
         return $this->role === self::ROLE_KONTROLOR;
     }
 
+    /**
+     * Da li korisnik ima neku od navedenih uloga.
+     */
     public function hasRole(string ...$roles): bool
     {
         return in_array($this->role, $roles, true);

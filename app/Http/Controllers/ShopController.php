@@ -108,6 +108,9 @@ class ShopController extends Controller
             ->with('status', 'Karte su rezervisane. Platite porudžbinu da biste ih potvrdili.');
     }
 
+    /**
+     * Sifra karte koja jos ne postoji u bazi.
+     */
     private function uniqueCode(): string
     {
         do {

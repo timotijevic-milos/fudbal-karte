@@ -55,11 +55,17 @@ class Order extends Model
         ];
     }
 
+    /**
+     * Karte u porudzbini (1:N).
+     */
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class);
     }
 
+    /**
+     * Kupac koji je napravio porudzbinu.
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

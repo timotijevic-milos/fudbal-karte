@@ -10,8 +10,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Administracija porudzbina: CRUD (uloga: admin).
+ */
 class OrderController extends Controller
 {
+    /**
+     * Lista svih porudzbina.
+     */
     public function index(Request $request): View
     {
         $orders = Order::all();
@@ -21,6 +27,9 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Forma za novu porudzbinu.
+     */
     public function create(Request $request): View
     {
         return view('order.create', [
@@ -28,6 +37,9 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Cuva novu porudzbinu posle validacije.
+     */
     public function store(OrderStoreRequest $request): RedirectResponse
     {
         $order = Order::create($request->validated());
@@ -37,6 +49,9 @@ class OrderController extends Controller
         return redirect()->route('orders.index');
     }
 
+    /**
+     * Detalji jedne porudzbine.
+     */
     public function show(Request $request, Order $order): View
     {
         return view('order.show', [
@@ -44,6 +59,9 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Forma za izmenu porudzbine.
+     */
     public function edit(Request $request, Order $order): View
     {
         return view('order.edit', [
@@ -52,6 +70,9 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Cuva izmene porudzbine.
+     */
     public function update(OrderUpdateRequest $request, Order $order): RedirectResponse
     {
         $order->update($request->validated());
@@ -61,6 +82,9 @@ class OrderController extends Controller
         return redirect()->route('orders.index');
     }
 
+    /**
+     * Brise porudzbinu.
+     */
     public function destroy(Request $request, Order $order): RedirectResponse
     {
         $order->delete();
