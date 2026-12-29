@@ -30,7 +30,10 @@ class MyOrderController extends Controller
         $this->ensureOwner($request, $order);
         $order->load('tickets.sector.game');
 
-        return view('my-orders.show', ['order' => $order]);
+        return view('my-orders.show', [
+            'order' => $order,
+            'hasUsedTicket' => $order->tickets->contains('status', Ticket::STATUS_ISKORISCENA),
+        ]);
     }
 
     /**

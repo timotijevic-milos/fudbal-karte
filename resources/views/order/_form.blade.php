@@ -1,8 +1,8 @@
     <div class="mb-4">
         <x-input-label for="user_id" value="Kupac" />
         <select id="user_id" name="user_id" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-            @foreach (\App\Models\User::orderBy('name')->pluck('name', 'id') as $value => $text)
-                <option value="{{ $value }}" @selected((string) old('user_id', isset($order) ? $order->user_id : '') === (string) $value)>{{ $text }}</option>
+            @foreach ($users as $user)
+                <option value="{{ $user->id }}" @selected((string) old('user_id', isset($order) ? $order->user_id : '') === (string) $user->id)>{{ $user->name }}</option>
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('user_id')" class="mt-1" />

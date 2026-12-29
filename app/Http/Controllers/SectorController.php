@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SectorStoreRequest;
 use App\Http\Requests\SectorUpdateRequest;
+use App\Models\Game;
 use App\Models\Sector;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,9 @@ class SectorController extends Controller
 
     public function create(Request $request): View
     {
-        return view('sector.create');
+        return view('sector.create', [
+            'games' => Game::orderBy('starts_at')->get(),
+        ]);
     }
 
     public function store(SectorStoreRequest $request): RedirectResponse
@@ -45,6 +48,7 @@ class SectorController extends Controller
     {
         return view('sector.edit', [
             'sector' => $sector,
+            'games' => Game::orderBy('starts_at')->get(),
         ]);
     }
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TicketStoreRequest;
 use App\Http\Requests\TicketUpdateRequest;
+use App\Models\Order;
+use App\Models\Sector;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +24,10 @@ class TicketController extends Controller
 
     public function create(Request $request): View
     {
-        return view('ticket.create');
+        return view('ticket.create', [
+            'orders' => Order::with('user')->orderByDesc('id')->get(),
+            'sectors' => Sector::with('game')->get(),
+        ]);
     }
 
     public function store(TicketStoreRequest $request): RedirectResponse
@@ -45,6 +50,8 @@ class TicketController extends Controller
     {
         return view('ticket.edit', [
             'ticket' => $ticket,
+            'orders' => Order::with('user')->orderByDesc('id')->get(),
+            'sectors' => Sector::with('game')->get(),
         ]);
     }
 

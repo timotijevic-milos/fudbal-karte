@@ -14,7 +14,10 @@ class TicketCheckController extends Controller
 {
     public function create(): View
     {
-        return view('ticket-check.create');
+        // Karta iz prethodne provere, da kontrolor vidi njen sektor i status.
+        $ticket = Ticket::with('sector.game')->find(session('ticket_id'));
+
+        return view('ticket-check.create', ['ticket' => $ticket]);
     }
 
     public function store(Request $request): RedirectResponse

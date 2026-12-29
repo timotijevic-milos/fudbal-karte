@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\OrderStoreRequest;
 use App\Http\Requests\OrderUpdateRequest;
 use App\Models\Order;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,7 +23,9 @@ class OrderController extends Controller
 
     public function create(Request $request): View
     {
-        return view('order.create');
+        return view('order.create', [
+            'users' => User::orderBy('name')->get(),
+        ]);
     }
 
     public function store(OrderStoreRequest $request): RedirectResponse
@@ -45,6 +48,7 @@ class OrderController extends Controller
     {
         return view('order.edit', [
             'order' => $order,
+            'users' => User::orderBy('name')->get(),
         ]);
     }
 

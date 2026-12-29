@@ -1,8 +1,8 @@
     <div class="mb-4">
         <x-input-label for="order_id" value="Porudžbina" />
         <select id="order_id" name="order_id" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-            @foreach (\App\Models\Order::with('user')->orderByDesc('id')->get()->mapWithKeys(fn ($o) => [$o->id => '#'.$o->id.' - '.$o->user->name]) as $value => $text)
-                <option value="{{ $value }}" @selected((string) old('order_id', isset($ticket) ? $ticket->order_id : '') === (string) $value)>{{ $text }}</option>
+            @foreach ($orders as $order)
+                <option value="{{ $order->id }}" @selected((string) old('order_id', isset($ticket) ? $ticket->order_id : '') === (string) $order->id)>#{{ $order->id }} - {{ $order->user->name }}</option>
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('order_id')" class="mt-1" />
@@ -10,8 +10,8 @@
     <div class="mb-4">
         <x-input-label for="sector_id" value="Sektor" />
         <select id="sector_id" name="sector_id" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-            @foreach (\App\Models\Sector::with('game')->get()->mapWithKeys(fn ($s) => [$s->id => $s->game->title().' / '.$s->name]) as $value => $text)
-                <option value="{{ $value }}" @selected((string) old('sector_id', isset($ticket) ? $ticket->sector_id : '') === (string) $value)>{{ $text }}</option>
+            @foreach ($sectors as $sector)
+                <option value="{{ $sector->id }}" @selected((string) old('sector_id', isset($ticket) ? $ticket->sector_id : '') === (string) $sector->id)>{{ $sector->game->title() }} / {{ $sector->name }}</option>
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('sector_id')" class="mt-1" />

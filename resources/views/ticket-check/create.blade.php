@@ -7,7 +7,7 @@
         <div class="max-w-xl mx-auto sm:px-6 lg:px-8">
             @include('partials.flash')
 
-            @if (session('ticket_id') && ($ticket = \App\Models\Ticket::with('sector.game')->find(session('ticket_id'))))
+            @if ($ticket)
                 <div class="bg-white shadow-sm sm:rounded-lg p-4 mb-4 text-sm">
                     <p><strong>{{ $ticket->code }}</strong> · @include('partials.status-badge', ['status' => $ticket->status])</p>
                     <p class="text-gray-600">{{ $ticket->sector->game->title() }} · sektor {{ $ticket->sector->name }}</p>
