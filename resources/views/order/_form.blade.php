@@ -10,7 +10,7 @@
     <div class="mb-4">
         <x-input-label for="status" value="Status" />
         <select id="status" name="status" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-            @foreach (['kreirana' => 'Kreirana', 'placena' => 'Plaćena', 'otkazana' => 'Otkazana'] as $value => $text)
+            @foreach (\App\Models\Order::STATUS_LABELS as $value => $text)
                 <option value="{{ $value }}" @selected((string) old('status', isset($order) ? $order->status : '') === (string) $value)>{{ $text }}</option>
             @endforeach
         </select>

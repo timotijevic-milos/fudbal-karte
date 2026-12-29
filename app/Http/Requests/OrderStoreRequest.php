@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Order;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class OrderStoreRequest extends FormRequest
 {
@@ -21,7 +23,7 @@ class OrderStoreRequest extends FormRequest
     {
         return [
             'user_id' => ['required', 'integer', 'exists:users,id'],
-            'status' => ['required', 'in:kreirana,placena,otkazana'],
+            'status' => ['required', Rule::in(array_keys(Order::STATUS_LABELS))],
             'paid_at' => ['nullable', 'date'],
         ];
     }

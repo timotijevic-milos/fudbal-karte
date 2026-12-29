@@ -29,7 +29,7 @@
     <div class="mb-4">
         <x-input-label for="status" value="Status" />
         <select id="status" name="status" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-            @foreach (collect(\App\Models\Ticket::STATUSES)->mapWithKeys(fn ($s) => [$s => $s]) as $value => $text)
+            @foreach (\App\Models\Ticket::STATUS_LABELS as $value => $text)
                 <option value="{{ $value }}" @selected((string) old('status', isset($ticket) ? $ticket->status : '') === (string) $value)>{{ $text }}</option>
             @endforeach
         </select>

@@ -26,7 +26,7 @@ class TicketStoreRequest extends FormRequest
             'sector_id' => ['required', 'integer', 'exists:sectors,id'],
             'code' => ['required', 'string', 'max:20', 'unique:tickets,code'],
             'price' => ['required', 'numeric', 'between:0,999999.99'],
-            'status' => ['required', Rule::in(Ticket::STATUSES)],
+            'status' => ['required', Rule::in(array_keys(Ticket::STATUS_LABELS))],
             'used_at' => ['nullable', 'date'],
         ];
     }

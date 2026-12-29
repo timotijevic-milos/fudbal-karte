@@ -22,11 +22,14 @@ class Ticket extends Model
 
     public const STATUS_OTKAZANA = 'otkazana';
 
-    public const STATUSES = [
-        self::STATUS_REZERVISANA,
-        self::STATUS_PLACENA,
-        self::STATUS_ISKORISCENA,
-        self::STATUS_OTKAZANA,
+    /**
+     * Svi statusi i njihovi nazivi za prikaz na stranicama.
+     */
+    public const STATUS_LABELS = [
+        self::STATUS_REZERVISANA => 'Rezervisana',
+        self::STATUS_PLACENA => 'Plaćena',
+        self::STATUS_ISKORISCENA => 'Iskorišćena',
+        self::STATUS_OTKAZANA => 'Otkazana',
     ];
 
     /**

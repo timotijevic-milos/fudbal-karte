@@ -46,7 +46,7 @@
                             <x-primary-button>Plati (simulacija)</x-primary-button>
                         </form>
                     @endif
-                    @if ($game && $order->canBeCancelled($game->starts_at, $order->tickets->contains('status', 'iskoriscena')))
+                    @if ($game && $order->canBeCancelled($game->starts_at, $order->tickets->contains('status', \App\Models\Ticket::STATUS_ISKORISCENA)))
                         <form method="POST" action="{{ route('my-orders.cancel', $order) }}" onsubmit="return confirm('Da li sigurno želite da otkažete porudžbinu?')">
                             @csrf
                             <x-danger-button>Otkaži porudžbinu</x-danger-button>

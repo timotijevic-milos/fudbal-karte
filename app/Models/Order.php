@@ -22,6 +22,15 @@ class Order extends Model
     public const STATUS_OTKAZANA = 'otkazana';
 
     /**
+     * Svi statusi i njihovi nazivi za prikaz na stranicama.
+     */
+    public const STATUS_LABELS = [
+        self::STATUS_KREIRANA => 'Kreirana',
+        self::STATUS_PLACENA => 'Plaćena',
+        self::STATUS_OTKAZANA => 'Otkazana',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
