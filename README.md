@@ -13,6 +13,7 @@ Kupac bira utakmicu i sektor, sistem proverava broj slobodnih mesta u sektoru, p
 | UC1 (referentni) | Kupovina karte uz proveru slobodnih mesta u sektoru | kupac | `ShopController@buy`, `Sector::availableSeats()` |
 | UC2 | Otkazivanje porudžbine pre utakmice | kupac | `MyOrderController@cancel`, `Order::canBeCancelled()` |
 | UC3 | Provera karte na ulazu po šifri | kontrolor | `TicketCheckController@store`, `Ticket::canEnter()` |
+| UC4 | Puštanje karata u prodaju (unos utakmice i sektora) | administrator | `GameController@store`, `SectorController@store` |
 
 Stanja karte: `rezervisana` → `placena` → `iskoriscena`, ili `otkazana`.
 Stanja porudžbine: `kreirana` → `placena`, ili `otkazana`.
@@ -129,10 +130,12 @@ php artisan test --filter=test_kontrolor_pusta_placenu_kartu_samo_jednom   # jed
 | Fajl | Vrsta | Šta proverava |
 |---|---|---|
 | `tests/Unit/TicketTest.php` | unit | pravila ulaza po stanju karte, format šifre |
-| `tests/Unit/OrderTest.php` | unit | pravila otkazivanja i plaćanja porudžbine |
-| `tests/Feature/PurchaseTicketTest.php` | feature | UC1: kupovina smanjuje broj slobodnih mesta, odbijanje kad nema mesta ili je utakmica počela (kupovina i plaćanje), otkazivanje oslobađa mesta |
-| `tests/Feature/TicketCheckTest.php` | feature | UC3: plaćena karta prolazi samo jednom, kupac nema pristup proveri |
-| `tests/Feature/GameApiTest.php` | feature | REST API: GET kolekcija u JSON-u, izmene traže token administratora |
+| `tests/Unit/OrderTest.php` | unit | pravila otkazivanja i plaćanja porudžbine, granica: vreme početka utakmice |
+| `tests/Feature/PurchaseTicketTest.php` | feature | UC1: kupovina i slobodna mesta, granične vrednosti (0, 1, 4 i 5 karata, poslednje mesto, početak utakmice), pogrešan sektor |
+| `tests/Feature/CancelOrderTest.php` | feature | plaćanje i UC2: otkazivanje, zabrana posle početka utakmice, tuđa porudžbina (403) |
+| `tests/Feature/TicketCheckTest.php` | feature | UC3: plaćena karta prolazi samo jednom, nepostojeća i neplaćena se odbijaju, kupac nema pristup |
+| `tests/Feature/PublishGameTest.php` | feature | UC4: administrator unosi utakmicu i sektor, kupac ih vidi; stranice administracije |
+| `tests/Feature/GameApiTest.php` | feature | REST API: čitanje, unos, izmena, brisanje i kodovi 200, 201, 204, 401, 403, 404, 422 |
 
 Provera stila koda: `vendor/bin/pint --test` (samo provera), `vendor/bin/pint` (automatska ispravka).
 
@@ -154,6 +157,7 @@ database/seeders/               demo korisnici i podaci
 resources/views/                Blade stranice (shop, my-orders, ticket-check, admin CRUD)
 routes/web.php, routes/api.php  web i API rute
 tests/Unit, tests/Feature       automatizovani testovi
+docs/dijagrami/                 UML, ER i relacioni dijagram, slike prototipa
 ```
 
 ## Licenca
